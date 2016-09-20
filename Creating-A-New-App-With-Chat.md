@@ -34,7 +34,73 @@ And then generate the User model using devise and migrate:
 $ rails generate devise User
 $ rails db:migrate
 ```
+While we are making the User model let's add some extra columns to users table:
+```bash
+$ rails generate migration add_first_name_and_last_name_to_users first_name last_name
+```
+Since we are adding extra fields to the User model we will need to update the signup form and RegistrationsController:
+```html
+<!-- app/views/devise/registrations.html.erb -->
+<h2>Sign up</h2>
 
+<%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+  <%= devise_error_messages! %>
+
+  <div class="field">
+    <%= f.label :email %><br />
+    <%= f.email_field :email, autofocus: true %>
+  </div>
+
+  <div class="field">
+    <%= f.label :first_name %><br />
+    <%= f.text_field :first_name %>
+  </div>
+
+  <div class="field">
+    <%= f.label :last_name %><br />
+    <%= f.text_field :last_name %>
+  </div>
+
+  <div class="field">
+    <%= f.label :password %>
+    <% if @minimum_password_length %>
+    <em>(<%= @minimum_password_length %> characters minimum)</em>
+    <% end %><br />
+    <%= f.password_field :password, autocomplete: "off" %>
+  </div>
+
+  <div class="field">
+    <%= f.label :password_confirmation %><br />
+    <%= f.password_field :password_confirmation, autocomplete: "off" %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit "Sign up" %>
+  </div>
+<% end %>
+
+<%= render "devise/shared/links" %>
+```
+```ruby
+# app/views/controller/registrations_controller.rb
+class RegistrationsController < Devise::RegistrationsController
+
+  private
+
+  def sign_up_params
+    params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation)
+  end
+
+  def account_update_params
+    params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :current_password)
+  end
+end
+```
+And finally update the devise route to use this new controller:
+```ruby
+# config/routes
+devise_for :users, :controllers => { registrations: 'registrations' }
+```
 ***
 
 We'll then use HighVoltage to setup a static page buy adding it to the Gemfile and running bundler:
@@ -46,6 +112,7 @@ Now that HighVoltage is installed, let's create a static page:
 <!-- app/views/pages/home.html.erb -->
 <div id="homeContainer">
   <% if user_signed_in? %>
+    <%= link_to  "Logout", destroy_user_session_path, method: :delete %>
     <h1>Chat</h1>
   <% else %>
     <%= link_to new_user_session_path do %>
