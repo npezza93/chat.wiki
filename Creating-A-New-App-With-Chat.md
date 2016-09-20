@@ -174,3 +174,24 @@ module ApplicationCable
   end
 end
 ```
+
+***
+
+Now lets add Chat into the mix. Add it to your Gemfile:
+```ruby
+gem 'chat'
+```
+And install it:
+```bash
+$ bundle install
+$ rails generate chat:install
+$ rails db:migrate
+```
+And then add the required js and css files:
+```
+app/assets/javascripts/application.js
+//= require chat
+
+app/assets/stylesheets/application.css
+*= require chat
+```
