@@ -1,5 +1,5 @@
 ### Setting up ActionCable
-`NOTE:` If you generated your app using Rails 5 most of the following will be setup. Some of this info was gathered from [here](https://blog.heroku.com/real_time_rails_implementing_websockets_in_rails_5_with_action_cable) where you can read about how to setup redis and deployment.
+`NOTE:` If you generated your app using Rails 5 most of the following will be setup. Some of this info was gathered from https://blog.heroku.com/real_time_rails_implementing_websockets_in_rails_5_with_action_cable[here] where you can read about how to setup redis and deployment.
 
 1. In your Gemfile make sure to update your rails version:
 ```ruby
