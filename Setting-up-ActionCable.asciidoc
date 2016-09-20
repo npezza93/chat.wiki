@@ -25,15 +25,15 @@ gem 'puma'
 6. `channel.rb` should contain:
 ```ruby
 module ApplicationCable
-     class Channel < ActionCable::Channel::Base
-     end
+  class Channel < ActionCable::Channel::Base
+  end
 end
 ```
 7. `connection.rb` should contain:
 ```ruby
 module ApplicationCable
-     class Channel < ActionCable::Channel::Base
-     end
+  class Channel < ActionCable::Channel::Base
+  end
 end
 ```
 8. Now we'll setup the client side of ActionCable. In `app/assets/javascripts/` create a `cable.js` file that contains:
@@ -41,6 +41,7 @@ end
 //= require action_cable
 //= require_self
 //= require_tree ./channels
+
 (function() {
      this.App || (this.App = {});
 
