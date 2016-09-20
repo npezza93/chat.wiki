@@ -114,7 +114,7 @@ devise_for :users, :controllers => { registrations: 'registrations' }
 
 ***
 
-We'll then use HighVoltage to setup a static page buy adding it to the Gemfile and running bundler:
+We'll then use HighVoltage to setup a static page by adding it to the Gemfile and running bundler:
 ```ruby
 gem 'high_voltage'
 ```
@@ -132,14 +132,14 @@ Now that HighVoltage is installed, let's create a static page:
   <% end %>
 </div>
 ```
-And let's add it as out root route:
+And let's add it as our root route:
 ```ruby
 root to: 'high_voltage/pages#show', id: 'home'
 ```
 
 ***
 
-Now let's setup ActionCable by uncommenting out the redis gem in your Gemfile and `bundle install`:
+Now let's finish setting up ActionCable by uncommenting out the redis gem in your Gemfile and running bundler:
 ```ruby 
 gem 'redis', '~> 3.0'
 ```
@@ -151,7 +151,7 @@ Add the ActionCable meta tag to the head of your application.html.erb
 ```html
 <%= action_cable_meta_tag %>
 ```
-Finally lets set up our connection so it only works with authenticated users.
+Finally let's set up our connection so it only works with authenticated users.
 ```ruby
 # app/channels/application_cable/connection.rb
 module ApplicationCable
