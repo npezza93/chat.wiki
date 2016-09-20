@@ -5,23 +5,8 @@ We'll start off by generating a new rails app and creating the database:
 rails new test-app
 rails db:create
 ```
-Uncomment out the redis gem in your Gemfile and `bundle install`:
-```ruby 
-gem 'redis', '~> 3.0'
-```
-Mount ActionCable's route in the routes file:
-```ruby
-mount ActionCable.server => '/cable'
-```
-Add the ActionCable meta tag to the head of your application.html.erb
-```html
-<%= action_cable_meta_tag %>
-```
 
-***
-
-Now we'll setup Devise and our User model.
-First add the Devise to the Gemfile and bundle:
+Now we'll setup Devise and our User model by adding Devise to the Gemfile and running bundler:
 ```ruby
 gem 'devise'
 ```
@@ -37,6 +22,26 @@ $ rails db:migrate
 While we are making the User model let's add some extra columns to users table:
 ```bash
 $ rails generate migration add_first_name_and_last_name_to_users first_name last_name
+```
+Let's also give users the ability to upload an avatar using Paperclip:
+```ruby
+# Gemfile
+gem 'paperclip'
+```
+```bash
+$ bundle
+$ rails generate paperclip user avatar
+$ rails db:migrate
+```
+```ruby
+# app/models/user.rb
+class User < ApplicationRecord
+  has_attached_file :avatar
+  validates_attachment :avatar, content_type: {
+    content_type: ["image/jpg", "image/jpeg", "image/png", "image/gif"]
+  }
+  ...
+end
 ```
 Since we are adding extra fields to the User model we will need to update the signup form and RegistrationsController:
 ```html
@@ -59,6 +64,11 @@ Since we are adding extra fields to the User model we will need to update the si
   <div class="field">
     <%= f.label :last_name %><br />
     <%= f.text_field :last_name %>
+  </div>
+
+  <div class="field">
+    <%= f.label :avatar %><br />
+    <%= f.file_field :avatar %>
   </div>
 
   <div class="field">
@@ -88,11 +98,11 @@ class RegistrationsController < Devise::RegistrationsController
   private
 
   def sign_up_params
-    params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation)
+    params.require(:user).permit(:first_name, :last_name, :avatar, :email, :password, :password_confirmation)
   end
 
   def account_update_params
-    params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :current_password)
+    params.require(:user).permit(:first_name, :last_name, :avatar, :email, :password, :password_confirmation, :current_password)
   end
 end
 ```
@@ -101,6 +111,7 @@ And finally update the devise route to use this new controller:
 # config/routes
 devise_for :users, :controllers => { registrations: 'registrations' }
 ```
+
 ***
 
 We'll then use HighVoltage to setup a static page buy adding it to the Gemfile and running bundler:
@@ -124,4 +135,41 @@ Now that HighVoltage is installed, let's create a static page:
 And let's add it as out root route:
 ```ruby
 root to: 'high_voltage/pages#show', id: 'home'
+```
+
+***
+
+Now let's setup ActionCable by uncommenting out the redis gem in your Gemfile and `bundle install`:
+```ruby 
+gem 'redis', '~> 3.0'
+```
+Mount ActionCable's route in the routes file:
+```ruby
+mount ActionCable.server => '/cable'
+```
+Add the ActionCable meta tag to the head of your application.html.erb
+```html
+<%= action_cable_meta_tag %>
+```
+Finally lets set up our connection so it only works with authenticated users.
+```ruby
+# app/channels/application_cable/connection.rb
+module ApplicationCable
+  class Connection < ActionCable::Connection::Base
+    identified_by :current_user
+
+    def connect
+      self.current_user = find_verified_user
+    end
+
+    protected
+      def find_verified_user
+        if verified_user = User.find_by(id: cookies.signed['user.id'])
+          verified_user
+        else
+          reject_unauthorized_connection
+        end
+      end
+  end
+end
 ```
