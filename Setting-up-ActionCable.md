@@ -5,16 +5,16 @@
 ```ruby
   gem 'rails', '>= 5.0.0'
 ```
-1. You'll need to either uncomment or add Redis to your Gemfile. Redis is used as a data store for transient data, syncing content across instances of your application.
+2. You'll need to either uncomment or add Redis to your Gemfile. Redis is used as a data store for transient data, syncing content across instances of your application.
 ```ruby
   gem 'redis', '~> 3.0'
 ```
-1. You'll also need to use Puma as your server since it is threaded. So add it to your Gemfile.
+3. You'll also need to use Puma as your server since it is threaded. So add it to your Gemfile.
 ```ruby
 gem 'puma'
 ```
-1. `bundle install`
-1. Create the following directory structure to handle our channels on the server side:
+4. `bundle install`
+5. Create the following directory structure to handle our channels on the server side:
 ```
 ├── app
      ├── channels
@@ -22,21 +22,21 @@ gem 'puma'
              ├── channel.rb
              └── connection.rb
 ```
-1. `channel.rb` should contain:
+6. `channel.rb` should contain:
 ```ruby
 module ApplicationCable
      class Channel < ActionCable::Channel::Base
      end
 end
 ```
-1. `connection.rb` should contain:
+7. `connection.rb` should contain:
 ```ruby
 module ApplicationCable
      class Channel < ActionCable::Channel::Base
      end
 end
 ```
-1. Now we'll setup the client side of ActionCable. In `app/assets/javascripts/` create a `cable.js` file that contains:
+8. Now we'll setup the client side of ActionCable. In `app/assets/javascripts/` create a `cable.js` file that contains:
 ```javascript
 //= require action_cable
 //= require_self
@@ -47,11 +47,11 @@ end
      App.cable = ActionCable.createConsumer();
 }).call(this);
 ```
-1. Now add the following route to your routes file so consumers know where to connect:
+9. Now add the following route to your routes file so consumers know where to connect:
 ```ruby
 mount ActionCable.server => '/cable'
 ```
-1. Finally add the following meta tag helper to the head of your application.html.erb file:
+10. Finally add the following meta tag helper to the head of your application.html.erb file:
 ```html
 <%= action_cable_meta_tag %>
 ```
