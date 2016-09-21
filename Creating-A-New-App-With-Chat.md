@@ -195,3 +195,11 @@ app/assets/javascripts/application.js
 app/assets/stylesheets/application.css
 *= require chat
 ```
+Now lets update the chat initializer with the devise methods:
+```ruby
+Chat.setup do |config|
+  config.signed_in = :user_signed_in?
+  config.logged_in_check = :authenticate_user!
+  config.user_avatar = :avatar
+end
+```
